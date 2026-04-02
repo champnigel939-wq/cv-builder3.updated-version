@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel - Enhanced Edition</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      min-height: 100vh;
+      transition: all 0.3s;
+    }
+
+    body.dark-theme {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: #e0e0e0;
+    }
+
+    .login-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10000;
+    }
+
+    .login-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 50px;
+      width: 100%;
+      max-width: 400px;
+      animation: slideUp 0.5s ease-out;
+    }
+
+    .login-title {
+      text-align: center;
+      color: #667eea;
+      margin-bottom: 10px;
+      font-size: 28px;
+      font-weight: bold;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .form-input {
+      padding: 12px 15px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .login-btn {
+      padding: 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 20px 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      z-index: 10001;
+      min-width: 300px;
+      animation: slideInNotif 0.4s ease-out, slideOutNotif 0.4s ease-out 3.6s forwards;
+      border-left: 5px solid #667eea;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .notification.success { border-left-color: #10b981; }
+    .notification.success .notif-icon { color: #10b981; }
+    .notification.error { border-left-color: #ef4444; }
+    .notification.error .notif-icon { color: #ef4444; }
+
+    .notif-icon {
+      font-size: 24px;
+      animation: iconPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .hamburger-menu {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      z-index: 9999;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .hamburger-line {
+      width: 24px;
+      height: 3px;
+      background: #667eea;
+      margin: 3px 0;
+      transition: all 0.3s;
+      border-radius: 2px;
+    }
+
+    .hamburger-menu.active .hamburger-line:nth-child(1) {
+      transform: rotate(45deg) translate(8px, 8px);
+    }
+
+    .hamburger-menu.active .hamburger-line:nth-child(2) {
+      opacity: 0;
+    }
+
+    .hamburger-menu.active .hamburger-line:nth-child(3) {
+      transform: rotate(-45deg) translate(8px, -8px);
+    }
+
+    .sidebar-menu {
+      position: fixed;
+      left: -300px;
+      top: 0;
+      width: 280px;
+      height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 30px 20px;
+      transition: left 0.3s;
+      z-index: 9998;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu.open { left: 0; }
+
+    .menu-item {
+      padding: 15px 10px;
+      margin-bottom: 5px;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .menu-item:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateX(5px);
+    }
+
+    .menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 9997;
+      display: none;
+    }
+
+    .menu-overlay.show { display: block; }
+
+    .feature-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10002;
+      animation: fadeIn 0.3s;
+    }
+
+    .feature-modal.show { display: flex; }
+
+    .feature-modal-content {
+      background: white;
+      border-radius: 15px;
+      padding: 40px;
+      max-width: 500px;
+      text-align: center;
+      animation: slideUp 0.3s ease-out;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    body.dark-theme .feature-modal-content {
+      background: #2d2d2d;
+      color: #e0e0e0;
+    }
+
+    .feature-modal-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: bounce 0.6s ease-out;
+    }
+
+    .feature-modal-title {
+      color: #667eea;
+      font-size: 28px;
+      font-weight: bold;
+      margin-bottom: 15px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 20px auto 40px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      overflow: hidden;
+      animation: slideUp 0.5s ease-out 0.2s both;
+    }
+
+    body.dark-theme .container { background: #2d2d2d; }
+
+    .header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 25px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: #f5f5f5;
+      border-bottom: 1px solid #ddd;
+      flex-wrap: wrap;
+    }
+
+    body.dark-theme .nav-tabs {
+      background: #1e1e1e;
+      border-bottom-color: #444;
+    }
+
+    .nav-tab {
+      padding: 15px 25px;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      color: #666;
+      font-weight: 500;
+      transition: all 0.3s;
+    }
+
+    .nav-tab.active {
+      color: #667eea;
+      border-bottom-color: #667eea;
+      background: rgba(102, 126, 234, 0.05);
+    }
+
+    .content { padding: 30px; }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s;
+    }
+
+    .tab-content.active { display: block; }
+
+    .search-container {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 30px;
+      align-items: center;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 14px 18px 14px 45px;
+      border: 2px solid #e0e0e0;
+      border-radius: 25px;
+      font-size: 14px;
+      transition: all 0.3s;
+      background: white;
+      color: #333;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #667eea;
+      font-size: 18px;
+    }
+
+    #searchDropdown .search-item {
+      padding: 12px 15px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+      transition: all 0.2s;
+    }
+
+    #searchDropdown .search-item:hover {
+      background: #f0f7ff;
+      padding-left: 20px;
+    }
+
+    #searchDropdown .search-item strong {
+      color: #667eea;
+    }
+
+    #searchDropdown .search-item small {
+      color: #999;
+      display: block;
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .filter-btn {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .user-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .user-card {
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 20px;
+      animation: slideInLeft 0.3s;
+      transition: all 0.3s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      position: relative;
+    }
+
+    body.dark-theme .user-card {
+      background: #2d2d2d;
+      border-color: #444;
+    }
+
+    .user-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.2);
+    }
+
+    .user-card h3 {
+      color: #667eea;
+      margin-bottom: 10px;
+    }
+
+    .user-card p {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+
+    body.dark-theme .user-card p { color: #aaa; }
+
+    .admin-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #667eea;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: bold;
+      animation: scaleIn 0.3s ease-out;
+    }
+
+    .user-card-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+      flex-wrap: wrap;
+    }
+
+    .card-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      transition: all 0.3s;
+    }
+
+    .card-btn:hover { transform: translateY(-2px); }
+
+    .btn-admin { background: #667eea; color: white; }
+    .btn-admin:hover { background: #764ba2; }
+    .btn-demote { background: #ffc107; color: #333; }
+    .btn-demote:hover { background: #ffb300; }
+    .btn-portfolio { background: #3b82f6; color: white; }
+    .btn-portfolio:hover { background: #2563eb; }
+    .btn-message { background: #10b981; color: white; }
+    .btn-message:hover { background: #059669; }
+    .btn-ban { background: #ef4444; color: white; }
+    .btn-ban:hover { background: #dc3545; }
+
+    .complaint-item {
+      background: white;
+      border: 2px solid #ffc107;
+      border-left: 5px solid #ff6b6b;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      animation: slideInLeft 0.3s;
+    }
+
+    body.dark-theme .complaint-item {
+      background: #2d2d2d;
+      border-color: #996600;
+      border-left-color: #ff6b6b;
+    }
+
+    .complaint-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .complaint-status {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #ffc107;
+      color: #333;
+    }
+
+    .complaint-status.resolved {
+      background: #10b981;
+      color: white;
+    }
+
+    .complaint-text {
+      color: #666;
+      margin: 10px 0;
+      line-height: 1.6;
+      padding: 10px;
+      background: #f9f9f9;
+      border-left: 3px solid #667eea;
+      border-radius: 4px;
+    }
+
+    body.dark-theme .complaint-text {
+      color: #aaa;
+      background: #1e1e1e;
+    }
+
+    .complaint-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .complaint-btn {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s;
+      font-size: 12px;
+    }
+
+    .resolve-btn { background: #10b981; color: white; }
+    .resolve-btn:hover { background: #059669; transform: translateY(-2px); }
+    .delete-btn { background: #ef4444; color: white; }
+    .delete-btn:hover { background: #dc3545; transform: translateY(-2px); }
+
+    .review-item {
+      background: white;
+      border: 2px solid #3b82f6;
+      border-left: 5px solid #3b82f6;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+      animation: slideInLeft 0.3s;
+    }
+
+    body.dark-theme .review-item {
+      background: #2d2d2d;
+      border-color: #667eea;
+      border-left-color: #667eea;
+    }
+
+    .review-status {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #3b82f6;
+      color: white;
+    }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideInLeft { from { opacity: 0; transform: translateX(-30px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+    @keyframes iconPop { 0% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.1); } 100% { transform: scale(1); opacity: 1; } }
+    @keyframes slideInNotif { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes slideOutNotif { from { transform: translateX(0); opacity: 1; } to { transform: translateX(400px); opacity: 0; } }
+    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+    /* ==================== ACCESS DENIED MODAL ==================== */
+    .access-denied-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10005;
+      animation: fadeIn 0.3s;
+    }
+
+    .access-denied-modal.show { display: flex; }
+
+    .access-denied-overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: -1;
+    }
+
+    .access-denied-content {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 50px;
+      max-width: 450px;
+      width: 90%;
+      text-align: center;
+      animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    body.dark-theme .access-denied-content {
+      background: #2d2d2d;
+      color: #e0e0e0;
+    }
+
+    .access-denied-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: shake 0.6s ease-out, iconPop 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    .access-denied-content h2 {
+      color: #ef4444;
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    body.dark-theme .access-denied-content h2 {
+      color: #ff6b6b;
+    }
+
+    .access-denied-content p {
+      color: #333;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    body.dark-theme .access-denied-content p {
+      color: #ccc;
+    }
+
+    .access-denied-btn {
+      background: linear-gradient(135deg, #ef4444 0%, #dc3545 100%);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 25px;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+    }
+
+    .access-denied-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    /* ==================== LOGIN REQUIRED MODAL ==================== */
+    .login-required-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10005;
+      animation: fadeIn 0.3s;
+    }
+
+    .login-required-modal.show { display: flex; }
+
+    .login-required-overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: -1;
+    }
+
+    .login-required-content {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      padding: 50px;
+      max-width: 450px;
+      width: 90%;
+      text-align: center;
+      animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    body.dark-theme .login-required-content {
+      background: #2d2d2d;
+      color: #e0e0e0;
+    }
+
+    .login-required-close {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: #f0f0f0;
+      border: none;
+      width: 35px;
+      height: 35px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    body.dark-theme .login-required-close {
+      background: #444;
+      color: #e0e0e0;
+    }
+
+    .login-required-close:hover {
+      transform: scale(1.1) rotate(90deg);
+      background: #667eea;
+      color: white;
+    }
+
+    .login-required-icon {
+      font-size: 80px;
+      margin-bottom: 20px;
+      animation: bounce 0.6s ease-out;
+    }
+
+    .login-required-content h2 {
+      color: #667eea;
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    body.dark-theme .login-required-content h2 {
+      color: #9db4ff;
+    }
+
+    .login-required-content p {
+      color: #333;
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    body.dark-theme .login-required-content p {
+      color: #ccc;
+    }
+
+    .login-required-btn-cancel,
+    .login-required-btn-signin {
+      border: none;
+      padding: 12px 25px;
+      border-radius: 25px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex: 1;
+    }
+
+    .login-required-btn-cancel {
+      background: #e0e0e0;
+      color: #333;
+    }
+
+    body.dark-theme .login-required-btn-cancel {
+      background: #444;
+      color: #e0e0e0;
+    }
+
+    .login-required-btn-cancel:hover {
+      background: #d0d0d0;
+      transform: translateY(-2px);
+    }
+
+    .login-required-btn-signin {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .login-required-btn-signin:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    /* ==================== PORTFOLIO MODAL ==================== */
+    .portfolio-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 10003;
+      animation: fadeIn 0.3s;
+    }
+
+    .portfolio-modal.show { display: flex; }
+
+    .portfolio-modal-overlay {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: -1;
+    }
+
+    .portfolio-modal-content {
+      background: white;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 800px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+    }
+
+    body.dark-theme .portfolio-modal-content {
+      background: #2d2d2d;
+      color: #e0e0e0;
+    }
+
+    .portfolio-close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      transition: all 0.3s;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .portfolio-close-btn:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .portfolio-container {
+      padding: 40px;
+    }
+
+    .portfolio-header {
+      margin-bottom: 30px;
+      animation: slideInLeft 0.5s ease-out 0.1s both;
+    }
+
+    .portfolio-profile-section {
+      display: flex;
+      gap: 25px;
+      align-items: center;
+    }
+
+    .portfolio-profile-pic {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid #667eea;
+      box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+      animation: scaleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .portfolio-header-text {
+      flex: 1;
+    }
+
+    .portfolio-header-text h1 {
+      font-size: 32px;
+      margin-bottom: 5px;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    body.dark-theme .portfolio-header-text h1 {
+      color: #e0e0e0;
+      -webkit-text-fill-color: unset;
+      background: unset;
+    }
+
+    .portfolio-header-text p {
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .portfolio-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #667eea, transparent);
+      margin: 30px 0;
+    }
+
+    .portfolio-body {
+      animation: slideInLeft 0.5s ease-out 0.2s both;
+    }
+
+    .portfolio-section {
+      margin-bottom: 35px;
+    }
+
+    .portfolio-section-title {
+      font-size: 18px;
+      color: #667eea;
+      margin-bottom: 20px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    body.dark-theme .portfolio-section-title {
+      color: #9db4ff;
+      border-bottom-color: #444;
+    }
+
+    .portfolio-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .portfolio-info-item {
+      padding: 15px;
+      background: #f9f9f9;
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+      transition: all 0.3s;
+    }
+
+    body.dark-theme .portfolio-info-item {
+      background: #1e1e1e;
+      border-left-color: #9db4ff;
+    }
+
+    .portfolio-info-item:hover {
+      transform: translateX(5px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    }
+
+    .portfolio-info-item.full-width {
+      grid-column: 1 / -1;
+    }
+
+    .portfolio-info-item label {
+      font-size: 12px;
+      color: #667eea;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    body.dark-theme .portfolio-info-item label {
+      color: #9db4ff;
+    }
+
+    .portfolio-info-item p {
+      font-size: 15px;
+      color: #333;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    body.dark-theme .portfolio-info-item p {
+      color: #e0e0e0;
+    }
+
+    .portfolio-details {
+      padding: 15px;
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+      border-radius: 10px;
+      border-left: 4px solid #667eea;
+    }
+
+    body.dark-theme .portfolio-details {
+      background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+    }
+
+    @media (max-width: 768px) {
+      .portfolio-container { padding: 25px; }
+      .portfolio-profile-section { flex-direction: column; text-align: center; }
+      .portfolio-header-text h1 { font-size: 24px; }
+      .portfolio-info-grid { grid-template-columns: 1fr; }
+      .portfolio-modal-content { max-height: 90vh; }
+    }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #667eea; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #764ba2; }
+
+    @media (max-width: 768px) {
+      .user-grid { grid-template-columns: 1fr; }
+      .search-container { flex-direction: column; }
+      .user-card-buttons { flex-direction: column; }
+      .card-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PORTFOLIO MODAL -->
+  <div class="portfolio-modal" id="portfolioModal">
+    <div class="portfolio-modal-overlay" onclick="closePortfolio()"></div>
+    <div class="portfolio-modal-content">
+      <button class="portfolio-close-btn" onclick="closePortfolio()">✕</button>
+      <div class="portfolio-container">
+        <div class="portfolio-header">
+          <div class="portfolio-profile-section">
+            <img class="portfolio-profile-pic" id="portfolioProfilePic" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect fill='%23667eea' width='200' height='200'/%3E%3Ctext x='50%25' y='50%25' font-size='80' fill='white' text-anchor='middle' dy='.3em'%3E%3F%3C/text%3E%3C/svg%3E" alt="Profile">
+            <div class="portfolio-header-text">
+              <h1 id="portfolioName">User Profile</h1>
+              <p id="portfolioJobTitle" style="color: #667eea; font-weight: bold;">Position</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="portfolio-divider"></div>
+
+        <div class="portfolio-body">
+          <div class="portfolio-section">
+            <h3 class="portfolio-section-title">📋 Personal Information</h3>
+            <div class="portfolio-info-grid">
+              <div class="portfolio-info-item">
+                <label>Full Name</label>
+                <p id="portfolioFullName">N/A</p>
+              </div>
+              <div class="portfolio-info-item">
+                <label>Email</label>
+                <p id="portfolioEmail">N/A</p>
+              </div>
+              <div class="portfolio-info-item">
+                <label>Phone</label>
+                <p id="portfolioPhone">N/A</p>
+              </div>
+              <div class="portfolio-info-item">
+                <label>Join Date</label>
+                <p id="portfolioJoinDate">N/A</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="portfolio-section">
+            <h3 class="portfolio-section-title">💼 Professional Information</h3>
+            <div class="portfolio-info-grid">
+              <div class="portfolio-info-item full-width">
+                <label>Job Title / Position</label>
+                <p id="portfolioJobPosition">N/A</p>
+              </div>
+              <div class="portfolio-info-item full-width">
+                <label>Bio / About</label>
+                <p id="portfolioBio">N/A</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="portfolio-section">
+            <h3 class="portfolio-section-title">📝 Additional Details</h3>
+            <div class="portfolio-details" id="portfolioDetails">
+              <p style="text-align: center; color: #999;">No additional details available</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCESS DENIED MODAL -->
+  <div class="access-denied-modal" id="accessDeniedModal">
+    <div class="access-denied-overlay" onclick="closeAccessDenied()"></div>
+    <div class="access-denied-content">
+      <div class="access-denied-icon">🚫</div>
+      <h2>Access Denied</h2>
+      <p>Your account hasn't been promoted to admin status yet.</p>
+      <p style="font-size: 14px; color: #999; margin-top: 15px;">Contact an administrator to request admin privileges.</p>
+      <button class="access-denied-btn" onclick="closeAccessDenied()">Understood</button>
+    </div>
+  </div>
+
+  <!-- LOGIN REQUIRED MODAL -->
+  <div class="login-required-modal" id="loginRequiredModal">
+    <div class="login-required-overlay" onclick="closeLoginRequired()"></div>
+    <div class="login-required-content">
+      <button class="login-required-close" onclick="closeLoginRequired()">✕</button>
+      <div class="login-required-icon">🔐</div>
+      <h2>Sign In Required</h2>
+      <p>You need to sign in first to access the admin panel.</p>
+      <p style="font-size: 13px; color: #999; margin-top: 10px; margin-bottom: 20px;">Please log in to your account to verify your admin status.</p>
+      <div style="display: flex; gap: 10px;">
+        <button class="login-required-btn-cancel" onclick="closeLoginRequired()">Cancel</button>
+        <button class="login-required-btn-signin" onclick="goToSignIn()">Sign In Now</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="login-screen" id="loginScreen">
+    <div class="login-container">
+      <h2 class="login-title">🔐 Admin Login</h2>
+      <form class="login-form" id="loginForm">
+        <input type="text" class="form-input" id="adminUsername" placeholder="Username/Email" required>
+        <input type="password" class="form-input" id="adminPassword" placeholder="Password" required>
+        <button type="submit" class="login-btn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="hamburger-menu" id="hamburgerMenu" style="display: none;">
+    <div class="hamburger-line"></div>
+    <div class="hamburger-line"></div>
+    <div class="hamburger-line"></div>
+  </div>
+
+  <div class="sidebar-menu" id="sidebarMenu">
+    <div style="margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid rgba(255,255,255,0.2);">
+      <h3 style="margin-bottom: 5px;">⚙️ Menu</h3>
+      <p id="adminUserName" style="font-size: 12px; color: rgba(255,255,255,0.8);"></p>
+    </div>
+    <div class="menu-item" onclick="switchTab('users')">👥 Users</div>
+    <div class="menu-item" onclick="switchTab('messages')">💬 Messages</div>
+    <div class="menu-item" onclick="switchTab('complaints')">⚠️ Complaints</div>
+    <div class="menu-item" onclick="switchTab('reviews')">⭐ Reviews</div>
+    <div class="menu-item" onclick="switchTab('bans')">🚫 Bans</div>
+    <div class="menu-item" onclick="switchTab('features')">✨ Features</div>
+    <div class="menu-item" onclick="logout()" style="margin-top: 30px; padding-top: 20px; border-top: 2px solid rgba(255,255,255,0.2); color: #ff6b6b;">🚪 Logout</div>
+  </div>
+
+  <div class="menu-overlay" id="menuOverlay"></div>
+
+  <div class="feature-modal" id="featureModal">
+    <div class="feature-modal-content">
+      <div class="feature-modal-icon" id="featureIcon">🚀</div>
+      <h2 class="feature-modal-title" id="featureTitle">Coming Soon!</h2>
+      <p id="featureText" style="color: #666; font-size: 16px; margin: 0;"></p>
+    </div>
+  </div>
+
+  <div class="container" id="adminContainer" style="display: none;">
+    <!-- STATS BOXES AT TOP -->
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; color: white;">
+      <h2 style="margin-bottom: 20px; font-size: 24px;">📊 Quick Stats & Dashboard</h2>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; text-align: center; backdrop-filter: blur(10px);">
+          <div style="font-size: 40px; font-weight: bold; margin-bottom: 10px;" id="userCount">0</div>
+          <div style="font-size: 16px;">Total Users</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; text-align: center; backdrop-filter: blur(10px);">
+          <div style="font-size: 40px; font-weight: bold; margin-bottom: 10px;" id="messageCount">0</div>
+          <div style="font-size: 16px;">Messages</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; text-align: center; backdrop-filter: blur(10px);">
+          <div style="font-size: 40px; font-weight: bold; margin-bottom: 10px;" id="complaintCount">0</div>
+          <div style="font-size: 16px;">Complaints</div>
+        </div>
+        <div style="background: rgba(255,255,255,0.2); padding: 20px; border-radius: 10px; text-align: center; backdrop-filter: blur(10px);">
+          <div style="font-size: 40px; font-weight: bold; margin-bottom: 10px;" id="bannedCount">0</div>
+          <div style="font-size: 16px;">Banned Users</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="header">
+      <h1>⚙️ Admin Control Panel</h1>
+      <button class="filter-btn" onclick="toggleTheme()">🌙 Theme</button>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-tab active" onclick="switchTab('users')">👥 Users</button>
+      <button class="nav-tab" onclick="switchTab('messages')">💬 Messages</button>
+      <button class="nav-tab" onclick="switchTab('complaints')">⚠️ Complaints</button>
+      <button class="nav-tab" onclick="switchTab('reviews')">⭐ Reviews</button>
+      <button class="nav-tab" onclick="switchTab('bans')">🚫 Bans</button>
+      <button class="nav-tab" onclick="switchTab('credentials')">🔐 Credentials</button>
+      <button class="nav-tab" onclick="switchTab('features')">✨ Features</button>
+    </div>
+
+    <div class="content">
+      <div class="tab-content active" id="users-tab">
+        <h2>👥 User Management</h2>
+        <div class="search-container">
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" id="searchInput" placeholder="Start typing a name (e.g., 's' for names starting with S)..." onkeyup="advancedSearch()">
+          </div>
+          <button class="filter-btn" onclick="clearSearch()">Reset</button>
+        </div>
+        
+        <!-- SEARCH RESULTS DROPDOWN -->
+        <div id="searchResults" style="display: none; background: white; border: 2px solid #667eea; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+          <div style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+            <strong style="color: #667eea;">Search Results:</strong>
+          </div>
+          <div id="searchDropdown" style="max-height: 300px; overflow-y: auto;"></div>
+        </div>
+
+        <!-- CAROUSEL NAVIGATION -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 15px;">
+          <button class="filter-btn" id="prevBtn" onclick="previousUser()" style="flex: 0 0 auto;">⬅️ Previous</button>
+          <div style="flex: 1; text-align: center; font-weight: bold; color: #667eea;">
+            Viewing: <span id="userIndexDisplay">All</span>
+          </div>
+          <button class="filter-btn" id="nextBtn" onclick="nextUser()" style="flex: 0 0 auto;">Next ➡️</button>
+        </div>
+
+        <div id="usersList" class="user-grid"></div>
+      </div>
+
+      <div class="tab-content" id="messages-tab">
+        <h2>💬 Messages</h2>
+        <div style="background: #f9f9f9; padding: 20px; border-radius: 8px;">
+          <h3 style="color: #667eea; margin-bottom: 15px;">📧 Message History</h3>
+          <div id="messagesList" style="max-height: 400px; overflow-y: auto; background: white; padding: 15px; border-radius: 6px; margin-bottom: 30px;">
+            <p style="text-align: center; color: #999;">No messages sent yet</p>
+          </div>
+          <h3 style="color: #667eea; margin-bottom: 15px;">✍️ Send New Message</h3>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <select id="messageRecipient" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;">
+              <option value="">-- Choose a user --</option>
+            </select>
+            <textarea id="messageContent" placeholder="Type message..." rows="5" style="padding: 10px; border: 2px solid #e0e0e0; border-radius: 6px;"></textarea>
+            <button class="filter-btn" onclick="sendMessage()">📤 Send</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="complaints-tab">
+        <h2>⚠️ Complaints</h2>
+        <div id="complaintsList"><p style="text-align: center; color: #999; padding: 30px;">No complaints yet</p></div>
+      </div>
+
+      <div class="tab-content" id="reviews-tab">
+        <h2>⭐ Reviews & Appeals</h2>
+        <div id="reviewsList"><p style="text-align: center; color: #999; padding: 30px;">No review requests yet</p></div>
+      </div>
+
+      <div class="tab-content" id="bans-tab">
+        <h2>🚫 Banned Users</h2>
+        <div id="bansList" class="user-grid"></div>
+      </div>
+
+      <div class="tab-content" id="credentials-tab">
+        <h2>🔐 Admin Credentials Management</h2>
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 30px; border-radius: 12px; max-width: 600px; margin: 0 auto;">
+          <div style="background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+            <h3 style="color: #333; margin-bottom: 25px; font-size: 20px;">🔑 Change Admin Credentials</h3>
+            
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px; font-size: 14px;">Current Admin Email</label>
+              <input type="email" id="currentAdminEmail" placeholder="your@email.com" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;" readonly/>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px; font-size: 14px;">New Email Address</label>
+              <input type="email" id="newAdminEmail" placeholder="newemail@example.com" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;"/>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px; font-size: 14px;">Current Password</label>
+              <input type="password" id="currentPassword" placeholder="Enter current password" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;"/>
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+              <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px; font-size: 14px;">New Password</label>
+              <input type="password" id="newPassword" placeholder="Enter new password (min 6 chars)" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;"/>
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+              <label style="display: block; color: #333; font-weight: bold; margin-bottom: 8px; font-size: 14px;">Confirm New Password</label>
+              <input type="password" id="confirmPassword" placeholder="Confirm new password" style="width: 100%; padding: 12px; border: 2px solid #e0e0e0; border-radius: 6px; font-size: 14px;"/>
+            </div>
+            
+            <div style="display: flex; gap: 12px;">
+              <button onclick="updateAdminCredentials()" style="flex: 1; padding: 14px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s;">💾 Update Credentials</button>
+              <button onclick="resetCredentialForm()" style="flex: 1; padding: 14px; background: #ddd; color: #333; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.3s;">🔄 Reset Form</button>
+            </div>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #f0f7ff; border-left: 4px solid #667eea; border-radius: 6px;">
+              <p style="font-size: 13px; color: #666; margin: 0;"><strong>💡 Tip:</strong> You can change your email and password here. Leave fields blank to keep them unchanged. You must enter your current password to make changes.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="features-tab">
+        <h2>✨ Features & Tools</h2>
+        <div class="user-grid">
+          <div class="user-card">
+            <h3>🎭 Face Recognition</h3>
+            <p>Advanced biometric authentication</p>
+            <button onclick="showFeatureModal('🎭', 'Face Recognition', 'Advanced biometric authentication system')" class="card-btn" style="width: 100%; background: #667eea; color: white; margin-top: 10px;">Learn More</button>
+          </div>
+          <div class="user-card">
+            <h3>📊 Analytics</h3>
+            <p>Real-time dashboard analytics</p>
+            <button onclick="showFeatureModal('📊', 'Analytics', 'Real-time dashboard analytics')" class="card-btn" style="width: 100%; background: #667eea; color: white; margin-top: 10px;">Learn More</button>
+          </div>
+          <div class="user-card">
+            <h3>🔔 Notifications</h3>
+            <p>Real-time notification system</p>
+            <button onclick="showFeatureModal('🔔', 'Notifications', 'Real-time notification system')" class="card-btn" style="width: 100%; background: #667eea; color: white; margin-top: 10px;">Learn More</button>
+          </div>
+          <div class="user-card">
+            <h3>📈 Reports</h3>
+            <p>Comprehensive reporting tools</p>
+            <button onclick="showFeatureModal('📈', 'Reports', 'Comprehensive reporting tools')" class="card-btn" style="width: 100%; background: #667eea; color: white; margin-top: 10px;">Learn More</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function showNotification(type, title, message) {
+      const notif = document.createElement('div');
+      notif.className = `notification ${type}`;
+      let icon = type === 'error' ? '❌' : type === 'info' ? 'ℹ️' : type === 'warning' ? '⚠️' : '✅';
+      notif.innerHTML = `<div class="notif-icon">${icon}</div><div><div style="font-weight: bold; margin-bottom: 5px; color: #333;">${title}</div><div style="font-size: 13px; color: #666;">${message}</div></div>`;
+      document.body.appendChild(notif);
+      setTimeout(() => notif.remove(), 4000);
+    }
+
+    function showFeatureModal(icon, title, text) {
+      document.getElementById('featureIcon').textContent = icon;
+      document.getElementById('featureTitle').textContent = title;
+      document.getElementById('featureText').textContent = text;
+      const modal = document.getElementById('featureModal');
+      modal.classList.add('show');
+      setTimeout(() => modal.classList.remove('show'), 3000);
+    }
+
+    const hamburgerMenu = document.getElementById('hamburgerMenu');
+    const sidebarMenu = document.getElementById('sidebarMenu');
+    const menuOverlay = document.getElementById('menuOverlay');
+
+    hamburgerMenu.addEventListener('click', function() {
+      this.classList.toggle('active');
+      sidebarMenu.classList.toggle('open');
+      menuOverlay.classList.toggle('show');
+    });
+
+    menuOverlay.addEventListener('click', function() {
+      hamburgerMenu.classList.remove('active');
+      sidebarMenu.classList.remove('open');
+      menuOverlay.classList.remove('show');
+    });
+
+    let isAuthenticated = false;
+    let currentAdminEmail = null;
+    let allUsers = [];
+    let adminMessages = [];
+    let complaints = [];
+    let reviews = [];
+    let bannedUsers = [];
+    let currentCarouselIndex = 0;
+    let carouselItemsPerPage = 3;
+
+    function checkAdminAccess() {
+      const currentAdminEmail = localStorage.getItem('currentAdminEmail');
+      const adminAuthenticated = localStorage.getItem('adminAuthenticated');
+      
+      // Check both localStorage and sessionStorage for user email
+      let userEmail = localStorage.getItem('userEmail') || sessionStorage.getItem('currentUserEmail');
+      
+      const registeredAccounts = JSON.parse(localStorage.getItem('registeredAccounts')) || [];
+      
+      // If admin is already logged in, allow access
+      if (adminAuthenticated && currentAdminEmail) {
+        return true;
+      }
+      
+      // Check if user is signed in to CV builder
+      if (userEmail) {
+        // Find if user is admin
+        const userAccount = registeredAccounts.find(acc => acc.email === userEmail);
+        if (userAccount && userAccount.isAdmin === true) {
+          // Auto-login admin
+          localStorage.setItem('adminAuthenticated', 'true');
+          localStorage.setItem('currentAdminEmail', userEmail);
+          isAuthenticated = true;
+          currentAdminEmail = userEmail;
+          return true;
+        } else {
+          // User is logged in but not admin
+          showAccessDenied();
+          return false;
+        }
+      } else {
+        // User is not logged in
+        showLoginRequired();
+        return false;
+      }
+    }
+
+    function showAccessDenied() {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('hamburgerMenu').style.display = 'none';
+      document.getElementById('adminContainer').style.display = 'none';
+      document.getElementById('accessDeniedModal').classList.add('show');
+    }
+
+    function closeAccessDenied() {
+      document.getElementById('accessDeniedModal').classList.remove('show');
+      setTimeout(() => {
+        window.location.href = 'original_site.html';
+      }, 300);
+    }
+
+    function showLoginRequired() {
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('hamburgerMenu').style.display = 'none';
+      document.getElementById('adminContainer').style.display = 'none';
+      document.getElementById('loginRequiredModal').classList.add('show');
+    }
+
+    function closeLoginRequired() {
+      document.getElementById('loginRequiredModal').classList.remove('show');
+      setTimeout(() => {
+        window.location.href = 'original_site.html';
+      }, 300);
+    }
+
+    function goToSignIn() {
+      localStorage.setItem('adminAccessRequested', 'true');
+      window.location.href = 'original_site.html';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('adminUsername').value;
+      const password = document.getElementById('adminPassword').value;
+      const registeredAccounts = JSON.parse(localStorage.getItem('registeredAccounts')) || [];
+      const adminAccount = registeredAccounts.find(acc => acc.email === username && acc.password === password);
+
+      if (adminAccount) {
+        isAuthenticated = true;
+        currentAdminEmail = adminAccount.email;
+        localStorage.setItem('adminAuthenticated', 'true');
+        localStorage.setItem('currentAdminEmail', currentAdminEmail);
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('hamburgerMenu').style.display = 'flex';
+        document.getElementById('adminContainer').style.display = 'block';
+        document.getElementById('adminUserName').textContent = `Admin: ${adminAccount.name || username}`;
+        loadAdminData();
+        showNotification('success', 'Welcome!', `Logged in as ${adminAccount.name || username}`);
+      } else {
+        showNotification('error', 'Login Failed', 'Invalid credentials');
+      }
+    });
+
+    function logout() {
+      if (confirm('Logout?')) {
+        localStorage.removeItem('adminAuthenticated');
+        localStorage.removeItem('currentAdminEmail');
+        window.location.href = 'original_site.html';
+      }
+    }
+
+    function loadAdminData() {
+      const portfolioUsers = JSON.parse(localStorage.getItem('portfolioUsers')) || [];
+      allUsers = portfolioUsers.length > 0 ? portfolioUsers : (JSON.parse(localStorage.getItem('registeredAccounts')) || []).filter(acc => !acc.isAdmin);
+      adminMessages = JSON.parse(localStorage.getItem('adminMessages')) || [];
+      complaints = JSON.parse(localStorage.getItem('website_complaints')) || [];
+      reviews = JSON.parse(localStorage.getItem('review_requests')) || [];
+      bannedUsers = JSON.parse(localStorage.getItem('bannedUsers')) || [];
+      currentCarouselIndex = 0;
+      displayUsers();
+      displayMessages();
+      displayComplaints();
+      displayReviews();
+      displayBans();
+      updateStats();
+    }
+
+    function updateStats() {
+      document.getElementById('userCount').textContent = allUsers.length;
+      document.getElementById('messageCount').textContent = adminMessages.length;
+      document.getElementById('complaintCount').textContent = complaints.length;
+      document.getElementById('bannedCount').textContent = bannedUsers.length;
+    }
+
+    function advancedSearch() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const searchResultsDiv = document.getElementById('searchResults');
+      const searchDropdown = document.getElementById('searchDropdown');
+
+      if (!query) {
+        searchResultsDiv.style.display = 'none';
+        displayUsers();
+        return;
+      }
+
+      const filtered = allUsers.filter(user => 
+        (user.name && user.name.toLowerCase().startsWith(query)) ||
+        (user.email && user.email.toLowerCase().includes(query))
+      );
+
+      if (filtered.length === 0) {
+        searchDropdown.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">No users found</div>';
+        searchResultsDiv.style.display = 'block';
+        return;
+      }
+
+      searchResultsDiv.style.display = 'block';
+      searchDropdown.innerHTML = filtered.map((user) => `
+        <div class="search-item" onclick="selectFromSearch('${user.email}')">
+          <strong>${user.name || 'Unknown'}</strong>
+          <small>📧 ${user.email || 'N/A'}</small>
+        </div>
+      `).join('');
+    }
+
+    function selectFromSearch(email) {
+      const user = allUsers.find(u => u.email === email);
+      if (user) {
+        const idx = allUsers.indexOf(user);
+        currentCarouselIndex = idx;
+        document.getElementById('searchInput').value = '';
+        document.getElementById('searchResults').style.display = 'none';
+        displayUsers();
+      }
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchResults').style.display = 'none';
+      currentCarouselIndex = 0;
+      displayUsers();
+    }
+
+    function previousUser() {
+      if (currentCarouselIndex > 0) {
+        currentCarouselIndex--;
+      } else {
+        currentCarouselIndex = Math.max(0, allUsers.length - carouselItemsPerPage);
+      }
+      displayUsers();
+    }
+
+    function nextUser() {
+      if (currentCarouselIndex + carouselItemsPerPage < allUsers.length) {
+        currentCarouselIndex++;
+      } else {
+        currentCarouselIndex = 0;
+      }
+      displayUsers();
+    }
+
+    function displayUsers() {
+      const container = document.getElementById('usersList');
+      const dropdown = document.getElementById('messageRecipient');
+
+      if (allUsers.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999; padding: 30px;">No users</p>';
+        document.getElementById('userIndexDisplay').textContent = 'None';
+        return;
+      }
+
+      const endIndex = Math.min(currentCarouselIndex + carouselItemsPerPage, allUsers.length);
+      const displayedUsers = allUsers.slice(currentCarouselIndex, endIndex);
+
+      document.getElementById('userIndexDisplay').textContent = `${currentCarouselIndex + 1} - ${endIndex} of ${allUsers.length}`;
+      document.getElementById('prevBtn').disabled = allUsers.length <= carouselItemsPerPage;
+      document.getElementById('nextBtn').disabled = allUsers.length <= carouselItemsPerPage;
+
+      container.innerHTML = displayedUsers.map((user, displayIdx) => {
+        const realIdx = currentCarouselIndex + displayIdx;
+        const isAdmin = user.isAdmin === true;
+        const displayName = getDisplayName(user);
+        return `
+          <div class="user-card">
+            ${isAdmin ? '<div class="admin-badge">👑 ADMIN</div>' : ''}
+            <h3>${displayName}</h3>
+            <p><strong>Email:</strong> ${user.email || 'N/A'}</p>
+            <p><strong>Phone:</strong> ${user.phone || 'N/A'}</p>
+            <p><strong>Job:</strong> ${user.job || 'N/A'}</p>
+            <div class="user-card-buttons">
+              ${isAdmin ? `<button class="card-btn btn-demote" onclick="demoteFromAdmin(${realIdx})">👤 Demote</button>` : `<button class="card-btn btn-admin" onclick="promoteToAdmin(${realIdx})">👑 Make Admin</button>`}
+              <button class="card-btn btn-portfolio" onclick="viewPortfolio('${user.email}')">📄 Portfolio</button>
+              <button class="card-btn btn-message" onclick="sendDirectMessage(${realIdx})">💬 Msg</button>
+              <button class="card-btn btn-ban" onclick="banUser(${realIdx})">🚫 Ban</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dropdown.innerHTML = '<option value="">-- Choose a user --</option>' + allUsers.map((user, idx) => `<option value="${idx}">${getDisplayName(user)} (${user.email})</option>`).join('');
+    }
+
+    function promoteToAdmin(idx) {
+      const user = allUsers[idx];
+      const displayName = getDisplayName(user);
+      if (confirm(`Make ${displayName} admin?`)) {
+        user.isAdmin = true;
+        localStorage.setItem('portfolioUsers', JSON.stringify(allUsers));
+        const registeredAccounts = JSON.parse(localStorage.getItem('registeredAccounts')) || [];
+        const accountIdx = registeredAccounts.findIndex(acc => acc.email === user.email);
+        if (accountIdx !== -1) {
+          registeredAccounts[accountIdx].isAdmin = true;
+          localStorage.setItem('registeredAccounts', JSON.stringify(registeredAccounts));
+        }
+        displayUsers();
+        updateStats();
+        showNotification('success', 'Admin Promoted', `${displayName} is now admin`);
+      }
+    }
+
+    function demoteFromAdmin(idx) {
+      const user = allUsers[idx];
+      const displayName = getDisplayName(user);
+      if (confirm(`Demote ${displayName}?`)) {
+        user.isAdmin = false;
+        localStorage.setItem('portfolioUsers', JSON.stringify(allUsers));
+        const registeredAccounts = JSON.parse(localStorage.getItem('registeredAccounts')) || [];
+        const accountIdx = registeredAccounts.findIndex(acc => acc.email === user.email);
+        if (accountIdx !== -1) {
+          registeredAccounts[accountIdx].isAdmin = false;
+          localStorage.setItem('registeredAccounts', JSON.stringify(registeredAccounts));
+        }
+        displayUsers();
+        updateStats();
+        showNotification('success', 'Admin Demoted', `${displayName} is no longer admin`);
+      }
+    }
+
+    function getDisplayName(user) {
+      if (user.name && user.name !== 'Unknown') return user.name;
+      if (user.email) return user.email.split('@')[0];
+      return 'User';
+    }
+
+    function viewPortfolio(email) {
+      const user = allUsers.find(u => u.email === email);
+      if (!user) return;
+
+      const displayName = getDisplayName(user);
+      const jobTitle = user.job || 'Professional';
+      const joinDate = user.joinDate ? new Date(user.joinDate).toLocaleDateString('en-US', {year: 'numeric', month: 'long', day: 'numeric'}) : 'N/A';
+      const profilePic = user.profilePicture || 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 200 200%27%3E%3Crect fill=%27%23667eea%27 width=%27200%27 height=%27200%27/%3E%3Ctext x=%2750%25%27 y=%2750%25%27 font-size=%2780%27 fill=%27white%27 text-anchor=%27middle%27 dy=%27.3em%27%3E' + displayName.charAt(0).toUpperCase() + '%3C/text%3E%3C/svg%3E';
+
+      document.getElementById('portfolioName').textContent = displayName;
+      document.getElementById('portfolioJobTitle').textContent = jobTitle;
+      document.getElementById('portfolioFullName').textContent = displayName;
+      document.getElementById('portfolioEmail').textContent = user.email || 'N/A';
+      document.getElementById('portfolioPhone').textContent = user.phone || 'N/A';
+      document.getElementById('portfolioJoinDate').textContent = joinDate;
+      document.getElementById('portfolioJobPosition').textContent = user.job || 'N/A';
+      document.getElementById('portfolioBio').textContent = user.bio || user.summary || 'No bio provided';
+      document.getElementById('portfolioProfilePic').src = profilePic;
+
+      // Display additional details if available
+      let detailsHTML = '';
+      if (user.skills) {
+        detailsHTML += `<div style="margin-bottom: 15px;"><strong>Skills:</strong> ${Array.isArray(user.skills) ? user.skills.join(', ') : user.skills}</div>`;
+      }
+      if (user.experience) {
+        detailsHTML += `<div style="margin-bottom: 15px;"><strong>Experience:</strong> ${user.experience}</div>`;
+      }
+      if (user.education) {
+        detailsHTML += `<div style="margin-bottom: 15px;"><strong>Education:</strong> ${user.education}</div>`;
+      }
+      if (user.portfolio) {
+        detailsHTML += `<div style="margin-bottom: 15px;"><strong>Portfolio:</strong> <a href="${user.portfolio}" target="_blank" style="color: #667eea; text-decoration: none;">${user.portfolio}</a></div>`;
+      }
+
+      document.getElementById('portfolioDetails').innerHTML = detailsHTML || '<p style="text-align: center; color: #999;">No additional details available</p>';
+
+      document.getElementById('portfolioModal').classList.add('show');
+    }
+
+    function closePortfolio() {
+      document.getElementById('portfolioModal').classList.remove('show');
+    }
+
+    function searchUsers() {
+      const query = document.getElementById('searchInput').value.toLowerCase();
+      const filtered = allUsers.filter(user => (user.name && user.name.toLowerCase().includes(query)) || (user.email && user.email.toLowerCase().includes(query)));
+      const container = document.getElementById('usersList');
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center;">No users found</p>';
+        return;
+      }
+      container.innerHTML = filtered.map((user, idx) => {
+        const realIdx = allUsers.indexOf(user);
+        const isAdmin = user.isAdmin === true;
+        return `
+          <div class="user-card">
+            ${isAdmin ? '<div class="admin-badge">👑 ADMIN</div>' : ''}
+            <h3>${user.name}</h3>
+            <p><strong>Email:</strong> ${user.email}</p>
+            <p><strong>Phone:</strong> ${user.phone || 'N/A'}</p>
+            <p><strong>Job:</strong> ${user.job || 'N/A'}</p>
+            <div class="user-card-buttons">
+              ${isAdmin ? `<button class="card-btn btn-demote" onclick="demoteFromAdmin(${realIdx})">👤 Demote</button>` : `<button class="card-btn btn-admin" onclick="promoteToAdmin(${realIdx})">👑 Make Admin</button>`}
+              <button class="card-btn btn-portfolio" onclick="viewPortfolio('${user.email}')">📄 Portfolio</button>
+              <button class="card-btn btn-message" onclick="sendDirectMessage(${realIdx})">💬 Msg</button>
+              <button class="card-btn btn-ban" onclick="banUser(${realIdx})">🚫 Ban</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function banUser(idx) {
+      const user = allUsers[idx];
+      const displayName = getDisplayName(user);
+      if (confirm(`Ban ${displayName}?`)) {
+        bannedUsers.push(user);
+        allUsers.splice(idx, 1);
+        localStorage.setItem('bannedUsers', JSON.stringify(bannedUsers));
+        localStorage.setItem('portfolioUsers', JSON.stringify(allUsers));
+        displayUsers();
+        displayBans();
+        updateStats();
+        showNotification('success', 'User Banned', `${displayName} has been banned`);
+      }
+    }
+
+    function sendMessage() {
+      const recipientIdx = document.getElementById('messageRecipient').value;
+      const content = document.getElementById('messageContent').value.trim();
+      if (!recipientIdx || !content) {
+        showNotification('error', 'Error', 'Select user and type message');
+        return;
+      }
+      const recipient = allUsers[recipientIdx];
+      const displayName = getDisplayName(recipient);
+      const message = {to: displayName, toEmail: recipient.email, content: content, timestamp: new Date().toLocaleString(), id: Date.now(), fromAdmin: true};
+      adminMessages.push(message);
+      localStorage.setItem('adminMessages', JSON.stringify(adminMessages));
+      const incomingMessages = JSON.parse(localStorage.getItem('incoming_messages')) || [];
+      incomingMessages.push({id: Date.now(), message: content, timestamp: new Date().toISOString(), read: false, fromAdmin: true, adminMessage: true});
+      localStorage.setItem('incoming_messages', JSON.stringify(incomingMessages));
+      document.getElementById('messageContent').value = '';
+      document.getElementById('messageRecipient').value = '';
+      displayMessages();
+      updateStats();
+      showNotification('success', 'Message Sent', `Sent to ${displayName}`);
+    }
+
+    function sendDirectMessage(userIdx) {
+      document.getElementById('messageRecipient').value = userIdx;
+      switchTab('messages');
+    }
+
+    function displayMessages() {
+      const container = document.getElementById('messagesList');
+      if (adminMessages.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #999;">No messages</p>';
+        return;
+      }
+      container.innerHTML = adminMessages.map(msg => `
+        <div style="padding: 15px; background: white; border-left: 4px solid #667eea; border-radius: 6px; margin-bottom: 10px;">
+          <div style="font-weight: bold; color: #667eea; margin-bottom: 5px;">To: ${msg.to}</div>
+          <div style="color: #333; margin: 8px 0;">${msg.content}</div>
+          <div style="font-size: 12px; color: #999;">⏰ ${msg.timestamp}</div>
+        </div>
+      `).join('');
+    }
+
+    function displayComplaints() {
+      const container = document.getElementById('complaintsList');
+      if (complaints.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #999; padding: 30px;">No complaints</p>';
+        return;
+      }
+      container.innerHTML = complaints.map((complaint, idx) => `
+        <div class="complaint-item">
+          <div class="complaint-header">
+            <div style="font-weight: bold; color: #333;">${complaint.name || 'Anonymous'}</div>
+            <div class="complaint-status ${complaint.status || 'pending'}">${(complaint.status || 'pending').toUpperCase()}</div>
+          </div>
+          <div style="color: #667eea; font-size: 13px; margin: 8px 0;">📌 ${complaint.category || 'General'}</div>
+          <div style="font-size: 12px; color: #666; margin: 5px 0;">📧 ${complaint.email || 'N/A'}</div>
+          <div class="complaint-text">${complaint.message || 'No details provided'}</div>
+          <div style="font-size: 12px; color: #999; margin-top: 10px;">📅 ${new Date(complaint.timestamp).toLocaleString()}</div>
+          <div class="complaint-actions">
+            <button class="complaint-btn resolve-btn" onclick="resolveComplaint(${idx})">✅ Resolve</button>
+            <button class="complaint-btn delete-btn" onclick="deleteComplaint(${idx})">🗑️ Delete</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function resolveComplaint(idx) {
+      complaints[idx].status = 'resolved';
+      localStorage.setItem('website_complaints', JSON.stringify(complaints));
+      displayComplaints();
+      showNotification('success', 'Resolved', 'Complaint marked resolved');
+    }
+
+    function deleteComplaint(idx) {
+      if (confirm('Delete complaint?')) {
+        complaints.splice(idx, 1);
+        localStorage.setItem('website_complaints', JSON.stringify(complaints));
+        displayComplaints();
+        showNotification('success', 'Deleted', 'Complaint removed');
+      }
+    }
+
+    function displayReviews() {
+      const container = document.getElementById('reviewsList');
+      if (reviews.length === 0) {
+        container.innerHTML = '<p style="text-align: center; color: #999; padding: 30px;">No reviews</p>';
+        return;
+      }
+      container.innerHTML = reviews.map((review, idx) => `
+        <div class="review-item">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+            <div style="font-weight: bold; color: #333;">${review.name || 'Unknown'}</div>
+            <div class="review-status">PENDING</div>
+          </div>
+          <div style="font-size: 12px; color: #666; margin: 8px 0;">📧 ${review.email || 'N/A'}</div>
+          <div style="color: #666; margin: 10px 0; line-height: 1.6; padding: 10px; background: #f9f9f9; border-left: 3px solid #667eea; border-radius: 4px;">${review.message || review.complaint || 'No details'}</div>
+          <div style="font-size: 12px; color: #999; margin-top: 10px;">📅 ${new Date(review.timestamp).toLocaleString()}</div>
+          <div style="display: flex; gap: 8px; margin-top: 15px;">
+            <button style="flex: 1; padding: 8px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;" onclick="approveReview(${idx})">✅ Approve</button>
+            <button style="flex: 1; padding: 8px; background: #ef4444; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold;" onclick="rejectReview(${idx})">❌ Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function approveReview(idx) {
+      if (confirm('Approve review?')) {
+        reviews.splice(idx, 1);
+        localStorage.setItem('review_requests', JSON.stringify(reviews));
+        displayReviews();
+        showNotification('success', 'Approved', 'User unbanned');
+      }
+    }
+
+    function rejectReview(idx) {
+      if (confirm('Reject review?')) {
+        reviews.splice(idx, 1);
+        localStorage.setItem('review_requests', JSON.stringify(reviews));
+        displayReviews();
+        showNotification('success', 'Rejected', 'Review rejected');
+      }
+    }
+
+    function displayBans() {
+      const container = document.getElementById('bansList');
+      if (bannedUsers.length === 0) {
+        container.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: #999; padding: 30px;">No bans</p>';
+        return;
+      }
+      container.innerHTML = bannedUsers.map((user, idx) => {
+        const displayName = getDisplayName(user);
+        return `
+        <div class="user-card">
+          <h3>${displayName}</h3>
+          <p><strong>Email:</strong> ${user.email}</p>
+          <p><strong>Phone:</strong> ${user.phone || 'N/A'}</p>
+          <p><strong>Status:</strong> 🚫 Banned</p>
+          <button onclick="unbanUser(${idx})" style="width: 100%; padding: 10px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px;">♻️ Unban</button>
+        </div>
+      `;
+      }).join('');
+    }
+
+    function unbanUser(idx) {
+      const user = bannedUsers[idx];
+      const displayName = getDisplayName(user);
+      if (confirm(`Unban ${displayName}?`)) {
+        allUsers.push(user);
+        bannedUsers.splice(idx, 1);
+        localStorage.setItem('bannedUsers', JSON.stringify(bannedUsers));
+        
+        // Also remove from bannedAccounts (used by CV builder login check)
+        const bannedAccounts = JSON.parse(localStorage.getItem('bannedAccounts') || '[]');
+        const filteredBans = bannedAccounts.filter(ban => ban.email !== user.email);
+        localStorage.setItem('bannedAccounts', JSON.stringify(filteredBans));
+        
+        localStorage.setItem('portfolioUsers', JSON.stringify(allUsers));
+        displayUsers();
+        displayBans();
+        updateStats();
+        showNotification('success', 'Unbanned', `${displayName} unbanned and can login again`);
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+      document.querySelectorAll('.nav-tab').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(tabName + '-tab').classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if ((tabName === 'users' && btn.textContent.includes('Users')) || 
+            (tabName === 'messages' && btn.textContent.includes('Messages')) ||
+            (tabName === 'complaints' && btn.textContent.includes('Complaints')) ||
+            (tabName === 'reviews' && btn.textContent.includes('Reviews')) ||
+            (tabName === 'bans' && btn.textContent.includes('Ban')) ||
+            (tabName === 'credentials' && btn.textContent.includes('Credentials')) ||
+            (tabName === 'features' && btn.textContent.includes('Features'))) {
+          btn.classList.add('active');
+        }
+      });
+      // Repopulate message dropdown when switching to messages tab
+      if (tabName === 'messages') {
+        const dropdown = document.getElementById('messageRecipient');
+        dropdown.innerHTML = '<option value="">-- Choose a user --</option>' + allUsers.map((user, idx) => `<option value="${idx}">${getDisplayName(user)} (${user.email})</option>`).join('');
+      }
+      
+      // Load current admin email when switching to credentials tab
+      if (tabName === 'credentials') {
+        const currentAdminEmail = localStorage.getItem('currentAdminEmail');
+        document.getElementById('currentAdminEmail').value = currentAdminEmail || '';
+      }
+      hamburgerMenu.classList.remove('active');
+      sidebarMenu.classList.remove('open');
+      menuOverlay.classList.remove('show');
+    }
+
+    function resetCredentialForm() {
+      document.getElementById('newAdminEmail').value = '';
+      document.getElementById('currentPassword').value = '';
+      document.getElementById('newPassword').value = '';
+      document.getElementById('confirmPassword').value = '';
+      showNotification('info', 'Form Reset', 'Credential form cleared');
+    }
+
+    function updateAdminCredentials() {
+      const currentEmail = localStorage.getItem('currentAdminEmail');
+      const currentPass = document.getElementById('currentPassword').value;
+      const newEmail = document.getElementById('newAdminEmail').value.trim();
+      const newPass = document.getElementById('newPassword').value;
+      const confirmPass = document.getElementById('confirmPassword').value;
+      
+      if (!currentPass) {
+        showNotification('error', 'Error', 'Current password required');
+        return;
+      }
+      
+      // Verify current password
+      const registeredAccounts = JSON.parse(localStorage.getItem('registeredAccounts')) || [];
+      const currentAdmin = registeredAccounts.find(acc => acc.email === currentEmail);
+      
+      if (!currentAdmin || currentAdmin.password !== currentPass) {
+        showNotification('error', 'Error', 'Current password incorrect');
+        return;
+      }
+      
+      // Validate new password if provided
+      if (newPass && newPass.length < 6) {
+        showNotification('error', 'Error', 'New password must be at least 6 characters');
+        return;
+      }
+      
+      if (newPass !== confirmPass) {
+        showNotification('error', 'Error', 'Passwords do not match');
+        return;
+      }
+      
+      let updated = false;
+      
+      // Update email if new email provided
+      if (newEmail && newEmail !== currentEmail) {
+        const emailExists = registeredAccounts.some(acc => acc.email === newEmail && acc.email !== currentEmail);
+        if (emailExists) {
+          showNotification('error', 'Error', 'Email already in use');
+          return;
+        }
+        currentAdmin.email = newEmail;
+        localStorage.setItem('currentAdminEmail', newEmail);
+        updated = true;
+      }
+      
+      // Update password if new password provided
+      if (newPass) {
+        currentAdmin.password = newPass;
+        updated = true;
+      }
+      
+      if (updated) {
+        localStorage.setItem('registeredAccounts', JSON.stringify(registeredAccounts));
+        resetCredentialForm();
+        document.getElementById('currentAdminEmail').value = newEmail || currentEmail;
+        showNotification('success', 'Updated', 'Credentials updated successfully. Please login again.');
+        setTimeout(() => {
+          logout();
+        }, 2000);
+      } else {
+        showNotification('warning', 'No Changes', 'No new email or password provided');
+      }
+    }
+
+    function toggleTheme() {
+      document.body.classList.toggle('dark-theme');
+      localStorage.setItem('adminTheme', document.body.classList.contains('dark-theme') ? 'dark' : 'light');
+    }
+
+    window.addEventListener('load', function() {
+      // Check if user has access to admin panel
+      const canAccess = checkAdminAccess();
+      
+      if (canAccess && localStorage.getItem('adminAuthenticated')) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('hamburgerMenu').style.display = 'flex';
+        document.getElementById('adminContainer').style.display = 'block';
+        loadAdminData();
+      }
+      if (localStorage.getItem('adminTheme') === 'dark') {
+        document.body.classList.add('dark-theme');
+      }
+    });
+  </script>
+</body>
+</html>

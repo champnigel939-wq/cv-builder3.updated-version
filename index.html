@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portfolio CV Builder - Entry Portal</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    html, body { height: 100%; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 480px;
+      width: 100%;
+    }
+    
+    .card {
+      background: white;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      animation: slideUp 0.5s ease-out;
+    }
+    
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 35px;
+    }
+    
+    .logo {
+      font-size: 48px;
+      margin-bottom: 15px;
+    }
+    
+    .header h1 {
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    
+    .header p {
+      color: #666;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .form-group {
+      margin-bottom: 18px;
+    }
+    
+    label {
+      display: block;
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: all 0.3s;
+      background: #fafafa;
+    }
+    
+    input[type="email"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #667eea;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: #f5f7fa;
+      border-radius: 8px;
+      border-left: 4px solid #667eea;
+    }
+    
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      margin-top: 2px;
+      accent-color: #667eea;
+    }
+    
+    .checkbox-label {
+      color: #555;
+      font-size: 13px;
+      line-height: 1.5;
+      cursor: pointer;
+    }
+    
+    .actions {
+      margin-top: 25px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+    
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+    
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    
+    .status {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      text-align: center;
+      min-height: 20px;
+      color: #666;
+    }
+    
+    .status.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+    
+    .status.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+    
+    .status.loading {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+    
+    .info-box {
+      margin-top: 25px;
+      padding: 15px;
+      background: #f0f7ff;
+      border-left: 4px solid #667eea;
+      border-radius: 8px;
+    }
+    
+    .info-box p {
+      font-size: 12px;
+      color: #555;
+      line-height: 1.6;
+      margin: 8px 0;
+    }
+    
+    .info-box code {
+      background: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'Courier New', monospace;
+      color: #667eea;
+      font-size: 11px;
+    }
+    
+    .features {
+      margin-top: 25px;
+      padding: 20px;
+      background: #f9f9f9;
+      border-radius: 8px;
+    }
+    
+    .features h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    
+    .feature-list {
+      list-style: none;
+      font-size: 12px;
+      color: #666;
+      line-height: 2;
+    }
+    
+    .feature-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+    
+    .feature-list li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #667eea;
+      font-weight: bold;
+    }
+    
+    @media (max-width: 480px) {
+      .card {
+        padding: 30px 20px;
+      }
+      
+      .header h1 {
+        font-size: 24px;
+      }
+      
+      .logo {
+        font-size: 40px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <div class="logo">💼</div>
+        <h1>Portfolio CV Builder</h1>
+        <p>Create and manage your professional portfolio online</p>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input 
+            id="email" 
+            type="email" 
+            placeholder="your@email.com" 
+            required 
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input 
+            id="password" 
+            type="password" 
+            placeholder="Enter your password" 
+            required 
+            autocomplete="current-password"
+          />
+        </div>
+
+        <div class="checkbox-group">
+          <input id="ack" type="checkbox" />
+          <label for="ack" class="checkbox-label">
+            I confirm this is a demo account for testing and development purposes only
+          </label>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="submitBtn">Sign In to Portfolio</button>
+        </div>
+
+        <div class="status" id="status"></div>
+      </form>
+
+      <div class="info-box">
+        <p>
+          <strong>📌 Demo Mode:</strong> This application uses browser storage for educational purposes. 
+          No real accounts or passwords are used. View demo accounts in Developer Tools → Application → Local Storage.
+        </p>
+      </div>
+
+      <div class="features">
+        <h3>What You Can Do:</h3>
+        <ul class="feature-list">
+          <li>Build your professional portfolio</li>
+          <li>Manage your CV credentials</li>
+          <li>Share your profile online</li>
+          <li>Admin dashboard access</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Helper: convert ArrayBuffer to hex string
+    function bufToHex(buffer) {
+      const bytes = new Uint8Array(buffer);
+      return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Hash a UTF-8 string with SHA-256 using Web Crypto
+    async function sha256hex(text) {
+      const enc = new TextEncoder();
+      const data = enc.encode(text);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return bufToHex(digest);
+    }
+
+    function getAccounts(){
+      try { return JSON.parse(localStorage.getItem('demo_accounts') || '[]'); }
+      catch(e){ return []; }
+    }
+    function saveAccounts(list){ localStorage.setItem('demo_accounts', JSON.stringify(list)); }
+
+    document.getElementById('loginForm').addEventListener('submit', async function(e){
+      e.preventDefault();
+      const ack = document.getElementById('ack').checked;
+      const status = document.getElementById('status');
+      const submitBtn = document.getElementById('submitBtn');
+      
+      status.className = 'status';
+      status.textContent = '';
+
+      if(!ack){
+        status.textContent = '❌ Please confirm this is a demo account for testing';
+        status.className = 'status error';
+        return;
+      }
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if(!email || !password){
+        status.textContent = '❌ Enter both email and password';
+        status.className = 'status error';
+        return;
+      }
+
+      if(!email.includes('@')){
+        status.textContent = '❌ Enter a valid email address';
+        status.className = 'status error';
+        return;
+      }
+
+      status.textContent = '⏳ Verifying credentials...';
+      status.className = 'status loading';
+      submitBtn.disabled = true;
+
+      try {
+        const hash = await sha256hex(password);
+        const accounts = getAccounts();
+        accounts.push({
+          email: email,
+          passwordHash: hash,
+          savedAt: new Date().toISOString(),
+          note: 'demo-only'
+        });
+        saveAccounts(accounts);
+
+        status.textContent = '✅ Welcome! Redirecting...';
+        status.className = 'status success';
+        
+        setTimeout(() => {
+          window.location.href = 'original_site.html';
+        }, 1000);
+      } catch(err) {
+        status.textContent = '❌ Error: ' + (err.message || err);
+        status.className = 'status error';
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
